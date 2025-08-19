@@ -1,26 +1,20 @@
 /*
- * spi.c
+ * spi.cc
  *
  *  Created on: Mar 12, 2025
  *      Author: Diogo R Roessler
  */
 
-#include "VERSION.h"
-#include "spi.h"
-
-#ifdef USE_WITHOUT_HAL_ST
 #include "serialize.h"
+#include "spi.h"
 #include "gpio.h"
-#endif
-
-#ifdef USE_WITHOUT_HAL_ST
 
 /**
   * @brief SPI1 Initialize
   * @param None
   * @retval None
   */
-void SPI1_Init(void)
+void SpiHal::SPI1_Init(void)
 {
 	/* Clock for SPI1, and GPIOA */
 	CUSTOM_RCC_APB2ENR |= CUSTOM_RCC_APB2ENR_SPI1EN | CUSTOM_RCC_APB2ENR_IOPAEN;
@@ -51,7 +45,7 @@ void SPI1_Init(void)
   * @param None
   * @retval None
   */
-void SPI1_SendCmd(char* tx)
+void SpiHal::SPI1_SendCmd(char* tx)
 {
 	while (!(SPI_SR & SPI_SR_TXE)) ;
 
@@ -63,17 +57,19 @@ void SPI1_SendCmd(char* tx)
   * @param None
   * @retval None
   */
-void SPI1_ReceiveCmd(char* rx)
+void SpiHal::SPI1_ReceiveCmd(char* rx)
 {
+	GpioHal gpio;
+
 	while (!(SPI_SR & SPI_SR_RXNE)) ;
 
-	*rx = (uint8_t)(SPI_DR);
+	*rx = (uint32_t)(SPI_DR);
 
 	if (*rx & 0xAA) {
-		GPIO_SPI_CustomOpenLedWorker();
+		gpio.GPIO_SPI_CustomOpenLedWorker();
 	}
 	else {
-		GPIO_SPI_CustomOpenLedFailure();
+		gpio.GPIO_SPI_CustomOpenLedFailure();
 	}
 }
 
@@ -82,7 +78,7 @@ void SPI1_ReceiveCmd(char* rx)
   * @param None
   * @retval None
   */
-void SPI1_SendCmd_Tester(void)
+void SpiHal::SPI1_SendCmd_Tester(void)
 {
 	//SPI1_SendCmd(tx);
 }
@@ -92,9 +88,7 @@ void SPI1_SendCmd_Tester(void)
   * @param None
   * @retval None
   */
-void SPI1_ReceiveCmd_Tester(void)
+void SpiHal::SPI1_ReceiveCmd_Tester(void)
 {
 	//SPI1_ReceiveCmd(tx);
 }
-
-#endif // USE_WITHOUT_HAL_ST

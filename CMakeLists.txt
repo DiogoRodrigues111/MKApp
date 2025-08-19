@@ -50,9 +50,11 @@ set (PROJECT_SOURCES
 	Sources/main.cc
 	Sources/syscalls.c
 	Sources/sysmem.c
-	Sources/gpio.c
-	Sources/spi.c
+	Sources/gpio.cc
+	Sources/spi.cc
 	Sources/usart.cc
+	Sources/allocator/Allocator.cpp
+	Sources/usart2_test.cc
 	)
 
 set (PROJECT_DEFINES
@@ -63,6 +65,8 @@ set (PROJECT_DEFINES
 set (PROJECT_INCLUDES
 	# LIST INCLUDE DIRECTORIES HERE
 		Include
+		Include/allocator
+		lib/libopencm3/include
     )
 
 ############ MODIFY ACCORDING TO REQUIREMENTS) ########################
@@ -82,9 +86,11 @@ endif()
 
 add_compile_definitions (${PROJECT_DEFINES})
 include_directories (${PROJECT_INCLUDES})
+target_link_libraries(${PROJECT_NAME} PRIVATE "${CMAKE_SOURCE_DIR}/lib/libopencm3/builddir/lib/stm32/f1/libopencm3_stm32f1.a")
 
 set (CMAKE_EXECUTABLE_SUFFIX ".elf")
 set (CMAKE_STATIC_LIBRARY_SUFFIX ".a")
-set (CMAKE_C_FLAGS "${MCPU} -std=gnu11 ${MFPU} ${MFLOAT_ABI} ${RUNTIME_LIBRARY} -mthumb -Wall -Werror")
+set (CMAKE_C_FLAGS "${MCPU} -std=gnu11 ${MFPU} ${MFLOAT_ABI} ${RUNTIME_LIBRARY} -mthumb -Wall -DSTM32F1 -Werror")
+set (CMAKE_CXX_FLAGS "${MCPU} -std=gnu++11 ${MFPU} ${MFLOAT_ABI} ${RUNTIME_LIBRARY} -mthumb -Wall -DSTM32F1 -Werror")
 set (CMAKE_EXE_LINKER_FLAGS "-T${LINKER_SCRIPT} ${RUNTIME_LIBRARY_SYSCALLS} -Wl,-Map=test.map -Wl,--gc-sections -static -Wl,--start-group -lc -lm -Wl,--end-group")
 set (CMAKE_ASM_FLAGS "${CMAKE_C_FLAGS} -x assembler-with-cpp")

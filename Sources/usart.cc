@@ -5,41 +5,49 @@
  *      Author: Diogo R Roessler
  */
 
-#include "serialize.h"
 #include "usart.h"
-#include "VERSION.h"
+#include <iostream>
+#include <string>
+#include <cstdint>
+#include <cstring>
+#include "serialize.h"
+#include "gpio.h"
 
-namespace PROTOCOLS_USART_SYSTEM {
+uint8_t val = 0;
 
-#if defined( USE_WITHOUT_HAL_ST )
+CUsart1::CUsart1() {}
 
-/**
- * Initialization USART Protocol
- */
-void USART_INFO_ABSTRATION_CXX::Init_USART() {
+CUsart1::CUsart1(uint8_t TxVal)
+{
 	CUSTOM_RCC_APB2ENR |= CUSTOM_RCC_APB2ENR_IOPAEN | CUSTOM_RCC_APB2ENR_USART1EN;
 
+	GPIOA_CRH &= ~CUSTOM_GPIO_CRH_CNF9; // TX
+	GPIOA_CRH &= ~CUSTOM_GPIO_CRH_CNF10; // RX
+
+	GPIOA_CRH |= ( CUSTOM_GPIO_CRH_MODE9_0 | CUSTOM_GPIO_CRH_MODE9_1 );
+	GPIOA_ODR |= CUSTOM_GPIO_CRH_CNF9; // TX output
+
+	GPIOA_CRH |= ( CUSTOM_GPIO_CRH_MODE10_0 | CUSTOM_GPIO_CRH_MODE10_1 );
+	GPIOA_IDR |= CUSTOM_GPIO_CRH_CNF10; // RX floating input - CHECK IT ([8U]) is right
+
+	USART1_BRR = 0x271;
+
+	val = TxVal;
 }
 
-/**
- * Send/Transmit USART command
- */
-void USART_INFO_ABSTRATION_CXX::SendCmd(
-		USART_INFO_ABSTRATION_CXX addrSignature,
-		void* addrValue)
+CUsart1::~CUsart1()
 {
-
+	val = 0;
 }
 
-/**
- * Received USART command
- */
-void USART_INFO_ABSTRATION_CXX::RecvCmd(
-		USART_INFO_ABSTRATION_CXX addrSignature,
-		void* addrValue)
+void CUsart1::TXSender(uint8_t val)
 {
-
+	while ( !(USART1_SR & USART_TXE_EN) );
+	USART1_DR = val;
 }
 
-#endif // USE_WITHOUT_HAL_ST
+uint8_t CUsart1::RXReceiver()
+{
+	while ( !(USART1_SR & USART_RXNE_EN) );
+	return USART1_DR;
 }

@@ -10,6 +10,15 @@
 
 #include <stdint.h>
 
+/* Define volatile global for used for specify parameter
+ * of alternative functions in the GPIO. Similarly a entry (push-pull, analog, etc...) */
+
+#define _INFORM_ALT_FUNC_GPIO
+#define INFORM_ALT_FUNC_GPIO_PARAM	_INFORM_ALT_FUNC_GPIO
+#define DEFINE_ALT_FUNC_GPIO_PARAM 	INFORM_ALT_FUNC_GPIO_PARAM
+
+/* Custom Base Components */
+
 #define CUSTOM_RCC_BASE		0x40021000
 #define CUSTOM_GPIOA_BASE	0x40010800
 #define CUSTOM_GPIOB_BASE	0x40010C00
@@ -407,7 +416,7 @@ which itself generates an interrupting interrupt is generated on NE flag in case
 Buffer communication if the EIE bit is set.
  */
 #define USART_NE_EN					(1 << 2)
-#define USART_NE_NE					(0 << 2)
+#define USART_NE_NOTEN				(0 << 2)
 
 // Framing error
 /*
@@ -436,7 +445,7 @@ An interrupt is generated if PEIE = 1 in the USART_CR1 register.
 1: Parity error
  */
 #define USART_PE_EN					(1 << 0)
-#define USART_PE_EN					(0 << 0)
+#define USART_PE_NE					(0 << 0)
 
 /* End USART1_SR / USART2_SR */
 
@@ -854,8 +863,8 @@ ORE=1 or NE=1 in the USART_SR register.
 /* Begin USART1_GTPR / USART2_GTPR */
 
 // Guard time and prescaler register
-#define USART1_CR3					(*(volatile uint32_t *)(CUSTOM_USART1_BASE + 0x18))
-#define USART2_CR3					(*(volatile uint32_t *)(CUSTOM_USART2_BASE + 0x18))
+#define USART1_GTPR					(*(volatile uint32_t *)(CUSTOM_USART1_BASE + 0x18))
+#define USART2_GTPR					(*(volatile uint32_t *)(CUSTOM_USART2_BASE + 0x18))
 
 // Reserved, forced by hardware to 0
 #define USART_RESERVED_bit31_16
@@ -891,7 +900,7 @@ The source clock is divided by the value given in the register (8 significant bi
 #define USART_PSC_DIV_SRC_BY_1		(0x1U)
 
 // 00000010: divides the source clock by 2
-#define USART_PSC_DIV_SRC_BY_1		(0x2U)
+#define USART_PSC_DIV_SRC_BY_2		(0x2U)
 // USART_PSC_DIV_SRC_BY_x ( ... )
 /*
  – In normal IrDA mode: PSC must be set to 00000001.
@@ -954,8 +963,6 @@ of the source clock frequency:
 #define CUSTOM_GPIO_CRL_CNF7		(Alternate_function_output_open_drain << (30U))
 #define CUSTOM_GPIO_ODR_ODR7		(0x1UL << (7U))
 
-// --- look all from the here!!! ---
-
 #define CUSTOM_GPIO_CRH_MODE8_0		(Output_mode_10MHz << (0U))
 #define CUSTOM_GPIO_CRH_MODE8_1		(Output_mode_10MHz << (1U))
 #define CUSTOM_GPIO_CRH_CNF8		(Alternate_function_output_open_drain << (3U))
@@ -968,7 +975,7 @@ of the source clock frequency:
 
 #define CUSTOM_GPIO_CRH_MODE10_0		(Output_mode_10MHz << (8U))
 #define CUSTOM_GPIO_CRH_MODE10_1		(Output_mode_10MHz << (9U))
-#define CUSTOM_GPIO_CRH_CNF10		(Alternate_function_output_open_drain << (11U))
+#define CUSTOM_GPIO_CRH_CNF10		(Input_mode_RESETSTATE << (10U))
 #define CUSTOM_GPIO_ODR_ODR10		(0x1UL << (10U))
 
 #define CUSTOM_GPIO_CRH_MODE11_0		(Output_mode_10MHz << (12U))

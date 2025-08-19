@@ -1,0 +1,33 @@
+main() {
+g_UartInfo.SendCmd( (uint8_t*)debug.m_HexTestJobValue );
+		g_UartInfo.RecvCmd( (uint8_t*)debug.m_HexTestJobValue );
+
+		// first last CLEAR the CR1 or CR 2 before uses with string
+
+		USART1_CR1 &= ~1;
+		USART1_CR2 &= ~1;
+
+		USART2_CR1 &= ~1;
+		USART2_CR2 &= ~1;
+
+		g_UartInfo.SendCmd( (char*)&debug.m_StrTestJobValue );
+		g_UartInfo.RecvCmd( (char*)&debug.m_StrTestJobValue );
+
+}
+
+
+std::string g_UsartRecordStringValue;
+
+extern "C" int main(void)
+{
+	USART_INFO_ABSTRATION_CXX usart;
+	GpioHal gpio;
+
+	gpio.GPIO_CustomInit();
+	usart.Init_USART();
+
+	while (1) {
+		usart.SendCmd( g_UsartRecordStringValue );
+		usart.RecvCmd( g_UsartRecordStringValue );
+	}
+}

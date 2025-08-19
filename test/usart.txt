@@ -1,0 +1,26 @@
+	// C style
+//	const char *str = addrValue.c_str();
+//	while ( *str ) {
+//		// Wait for TX empty
+//		while ( !(USART1_SR & USART_TXE_EN) );
+//		USART1_DR = *str++;
+//	}
+//
+//	while ( !(USART1_SR & USART_TC_EN) );
+
+	// C++ style
+//	for ( size_t i = 0; i < addrValue.size(); ++i ) {
+//		while ( !(USART1_SR & USART_TXE_EN) );
+//		USART1_DR = addrValue[i];
+//	}
+
+	/* ( See Line: 379 [serialize.h] ) IDLE line detected */
+
+	// Espera fim total da transmissão antes de mudar direção do barramento
+	// while ( !(USART1_SR & USART_TC_EN) );
+
+	// For example
+	// A leitura de SR e DR serve exclusivamente para limpar o flag IDLE
+
+	// RS-485 half-duplex
+	// Write_ResetPin( RS485_TX_EN );
